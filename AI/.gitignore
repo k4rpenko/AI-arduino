@@ -1,0 +1,17 @@
+# Local memory and SQLite journals
+lumo.db*
+*.sqlite
+*.sqlite3
+*.sqlite*-wal
+*.sqlite*-shm
+*.sqlite*-journal
+
+# Private feedback and generated datasets (see generate_dataset.py)
+/data/
+
+# Local model weights and training artifacts
+/models/
+/checkpoints/
+/runs/
+*.gguf
+*.safetensors

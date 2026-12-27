@@ -1,0 +1,6 @@
+﻿mcp==2.4.1
+ollama==0.6.5
+Unidecode==1.4.0
+pyserial==3.5
+pydantic>=2,<3
+prompt-toolkit==3.0.53

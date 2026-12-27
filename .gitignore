@@ -1,0 +1,39 @@
+# PlatformIO and C++ build output
+.pio/
+.pioenvs/
+.piolibdeps/
+cmake-build-*/
+build/
+compile_commands.json
+.cache/clangd/
+
+# Local IDE settings
+.idea/
+.vscode/
+*.iml
+
+# Python environments, bytecode and test caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local settings and logs
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.swp
+*~
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
