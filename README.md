@@ -11,10 +11,10 @@
 ![MCP](https://img.shields.io/badge/MCP-2.4-6366F1)
 ![SQLite](https://img.shields.io/badge/SQLite-memory-003B57?logo=sqlite&logoColor=white)
 
-**Lumo** is an autonomous desktop AI companion powered by a local LLM (`qwen3:1.7b` via Ollama) that expresses itself on an **Arduino Uno** through a 16×2 I²C LCD, an RGB LED, and a passive buzzer — reacting to console messages, ambient microphone levels, and its own internal state.
+**Lumo** is an autonomous desktop AI companion powered by a local LLM (`qwen3:1.7b` via Ollama) that expresses itself on an **Arduino Uno** through a 16×2 I²C LCD, an RGB LED, and a passive buzzer — reacting to console messages, ambient microphone levels, and its own internal state
 
 > [!NOTE]
-> **Authorship:** I wrote all the C++ firmware in [`src/`](src/) and AI generated the Python companion code in [`AI/`](AI/).
+> **Authorship:** I wrote all the C++ firmware in [`src/`](src/) and AI generated the Python companion code in [`AI/`](AI/)
 
 ## Hardware Showcase
 
@@ -33,24 +33,6 @@
   </tr>
 </table>
 
-## Architecture
-
-```mermaid
-flowchart LR
-    User["Console / User Input"] --> AI["AI/ Python Companion<br/>Ollama qwen3:1.7b · MCP · Trainer"]
-    AI <--> DB[("SQLite lumo.db<br/>memory · ratings · skills")]
-    AI <-->|"PySerial 115200 baud<br/>JSON lines"| Uno["Arduino Uno<br/>ATmega328P · C++ Firmware"]
-    Uno --> LCD["LCD 1602 I2C"]
-    Uno --> RGB["RGB LED"]
-    Uno --> Buzzer["Passive Buzzer"]
-    Mic["Analog Microphone A0"] --> Uno
-    Btn["Buttons D2 / D4"] --> Uno
-```
-
-- **`src/`** — C++ firmware for Arduino Uno (`ATmega328P`, 16 MHz, 2 KB SRAM) built with PlatformIO, `ArduinoJson 6`, and `LiquidCrystal_I2C`.
-- **`AI/`** — Python 3.15 companion using local **Ollama** (`qwen3:1.7b`), asynchronous device control via **MCP** and **PySerial**, real-time sound amplitude analysis (`hearing.py`), parallel output channels (`channels.py`), proactive initiative (`initiative.py`), and self-practice (`trainer.py`).
-- **`AI/lumo.db`** — local SQLite store for memory, user ratings, episodes, and training logs (excluded from Git along with `AI/data/`).
-
 ## Wiring
 
 | Component | Uno Pins | Notes |
@@ -64,7 +46,7 @@ flowchart LR
 
 ## Setup
 
-Install **Python**, **PlatformIO CLI**, and **Ollama**, then connect the Arduino Uno via USB and close any open Serial Monitor.
+Install **Python**, **PlatformIO CLI**, and **Ollama**, then connect the Arduino Uno via USB and close any open Serial Monitor
 
 Run these commands in PowerShell from the project root:
 
@@ -76,8 +58,8 @@ python AI/generate_dataset.py
 python AI/AI.py
 ```
 
-- Re-run `pio run -e uno -t upload` after C++ firmware changes.
-- Generate the synthetic dataset once; on subsequent runs, launch only `python AI/AI.py`.
+- Re-run `pio run -e uno -t upload` after C++ firmware changes
+- Generate the synthetic dataset once; on subsequent runs, launch only `python AI/AI.py`
 - If automatic port detection fails, set your Uno's COM port explicitly before launch:
   ```powershell
   $env:ARDUINO_PORT = "COM5"
@@ -101,7 +83,9 @@ python AI/AI.py
 
 ## Learning & Adaptation
 
-Lumo validates each generated action plan, retries up to three times with corrective feedback on failure, and saves passing examples into SQLite (`self_skills`) and `AI/data/self_learned.jsonl` for few-shot retrieval in future turns. User ratings are stored separately and Qwen's base model weights remain unchanged.
+Lumo validates each generated action plan, retries up to three times with corrective feedback on failure, and saves passing examples into SQLite (`self_skills`) and `AI/data/self_learned.jsonl` for few-shot retrieval in future turns
+
+User ratings are stored separately and Qwen's base model weights remain unchanged
 
 ### Training Snapshot · `2026-12-27 20:50`
 
@@ -111,19 +95,19 @@ Lumo validates each generated action plan, retries up to three times with correc
 
 ## Serial Protocol
 
-- USB serial at **115200 baud**, one JSON object per line terminated by `LF` (`\n`).
-- `rgb`, `lcd`, `buzzer`, and `stop` return `OK` or `ERR ...`.
-- `{"device":"state"}` returns a single-line JSON snapshot of controller telemetry.
-- Full protocol specification and AI internals: [`AI/README.md`](AI/README.md).
+- USB serial at **115200 baud**, one JSON object per line terminated by `LF` (`\n`)
+- `rgb`, `lcd`, `buzzer`, and `stop` return `OK` or `ERR ...`
+- `{"device":"state"}` returns a single-line JSON snapshot of controller telemetry
+- Full protocol specification and AI internals: [`AI/README.md`](AI/README.md)
 
 ## Current Firmware Limitations
 
-- `D2` pauses all serial input, including `state` requests, which can cause `ERR No ACK`.
-- Buffered commands may run when processing resumes; resetting the Uno re-enables commands.
-- The microphone samples only during command processing and can miss brief sounds.
-- Lumo measures sound amplitude rather than recognizing speech, locating sources, or measuring decibels.
-- Firmware does not yet update `active`, `speaking`, `lastInteraction`, `top`, or `bottom` in `state`.
-- RGB state reflects the last accepted color command.
+- `D2` pauses all serial input, including `state` requests, which can cause `ERR No ACK`
+- Buffered commands may run when processing resumes; resetting the Uno re-enables commands
+- The microphone samples only during command processing and can miss brief sounds
+- Lumo measures sound amplitude rather than recognizing speech, locating sources, or measuring decibels
+- Firmware does not yet update `active`, `speaking`, `lastInteraction`, `top`, or `bottom` in `state`
+- RGB state reflects the last accepted color command
 
 ## Tests
 
